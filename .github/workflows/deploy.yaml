@@ -1,10 +1,8 @@
 name: deploy
 
 on:
-  push:
-    branches: ["main"]
   pull_request:
-    branches: ["main"]
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
@@ -18,6 +16,7 @@ defaults:
 
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +28,7 @@ jobs:
 
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -41,6 +40,8 @@ jobs:
           node-version: "22"
       - run: npm clean-install
       - run: npm run build
+        env:
+          VITE_BOARD_URL: ${{ vars.BOARD_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: launchpad/dist
