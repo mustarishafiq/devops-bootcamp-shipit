@@ -1,6 +1,6 @@
 {
-  "shipName": "Nebula Runner",
+  "shipName": "Mustari Explorer",
   "color": "#22d3ee",
-  "shipModel": "fighter",
-  "emblem": "comet"
+  "shipModel": "interceptor",
+  "emblem": "phoenix"
 }
